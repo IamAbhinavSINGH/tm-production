@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Play, Menu, X } from 'lucide-react';
 import './styles.css';
+import { BASE, normalizePath } from './utils/paths';
 import Logo from './components/Logo';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
@@ -26,7 +27,7 @@ function App() {
   const [menu, setMenu] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [sent, setSent] = useState(false);
-  const [path, setPath] = useState(window.location.pathname);
+  const [path, setPath] = useState(() => normalizePath(window.location.pathname));
   const [isScrolled, setIsScrolled] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
 
@@ -43,9 +44,11 @@ function App() {
   
   const navigate = nextPath => { 
     setMenu(false); 
-    const nextUrl = new URL(nextPath, window.location.origin); 
+    const cleanTarget = nextPath.startsWith('/') ? nextPath : `/${nextPath}`;
+    const fullPath = `${BASE}${cleanTarget}`;
+    const nextUrl = new URL(fullPath, window.location.origin); 
     window.history.pushState({}, '', `${nextUrl.pathname}${nextUrl.hash}`); 
-    setPath(nextUrl.pathname); 
+    setPath(normalizePath(nextUrl.pathname)); 
     window.requestAnimationFrame(() => { 
       const target = nextUrl.hash ? document.querySelector(nextUrl.hash) : null; 
       window.scrollTo({ top: target ? target.offsetTop - 88 : 0, behavior: 'smooth' }); 
@@ -59,7 +62,7 @@ function App() {
   };
   
   useEffect(() => { 
-    const onPop = () => setPath(window.location.pathname); 
+    const onPop = () => setPath(normalizePath(window.location.pathname)); 
     window.addEventListener('popstate', onPop); 
     return () => window.removeEventListener('popstate', onPop); 
   }, []);

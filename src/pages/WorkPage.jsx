@@ -3,9 +3,10 @@ import { ArrowUpRight, Play, X } from 'lucide-react';
 import { clientLogos, featuredVideos } from '../data/siteData';
 import VideoCard from '../components/VideoCard';
 import PageIntro from '../components/PageIntro';
+import { asset } from '../utils/paths';
 import './WorkPage.css';
 
-const workPhotos = [
+const rawPhotos = [
   { src: '/work-photos/1.jpg', title: 'Portrait' },
   { src: '/work-photos/3G0A1667-copy.jpg', title: 'Fashion' },
   { src: '/work-photos/bwf2-copy.jpg', title: 'BWF Championships' },
@@ -38,6 +39,11 @@ const workPhotos = [
   { src: '/work-photos/shoe.jpg', title: 'Product' },
   { src: '/work-photos/Still-2026-01-13-210930_1.1.2.jpg', title: 'Still' },
 ];
+
+const workPhotos = rawPhotos.map(photo => ({
+  ...photo,
+  src: asset(photo.src)
+}));
 
 export default function WorkPage({ onNavigate }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
